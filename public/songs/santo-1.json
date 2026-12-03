@@ -1,0 +1,26 @@
+{
+    "titulo": "Santo, Santo, Santo",
+    "slides": [
+        {
+            "linhas": [
+                "Santo, Santo, Santo (Bis)",
+                "Céus e terras proclamam vossa glória",
+                "Santo, Santo, Santo (Bis)"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Bendito é aquele que era e que é",
+                "Bendito o que vem em nome do Senhor"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Hosana, Hosana, Hosana (Bis)"
+            ],
+            "refrao": false
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "titulo": "Eu Te ofereço vinho e pão",
+    "slides": [
+        {
+            "linhas": [
+                "Minha vida tem sentido, cada vez que eu venho aqui",
+                "E Te faço o meu pedido de não me esquecer de Ti"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Meu amor é como este vinho, que era fruto",
+                "Que alguém plantou, depois colheu"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "E depois tornou-se salvação, e deu mais vida",
+                "E alimentou o povo meu"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Eu Te ofereço vinho e pão",
+                "Eu Te ofereço meu amor",
+                "(Bis)"
+            ],
+            "refrao": true
+        }
+    ]
+}

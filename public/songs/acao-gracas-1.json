@@ -1,0 +1,55 @@
+{
+    "titulo": "Adoramus te",
+    "slides": [
+        {
+            "linhas": [
+                "Alma de Cristo, santificai-nos",
+                "Corpo de Cristo, salvai-nos",
+                "Sangue de Cristo, inebriai-nos"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Água do lado de Cristo, lavai-nos",
+                "Paixão de Cristo, confortai-nos",
+                "Ó bom Jesus, ouvi-nos"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Adoramus te",
+                "Laudamos te, domine",
+                "Adoramus te",
+                "Laudamos te, domine"
+            ],
+            "refrao": true
+        },
+        {
+            "linhas": [
+                "Em vossas chagas, escondei-nos",
+                "Do inimigo, defendei-nos",
+                "Não permitais que nos separemos de vós"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Na hora da nossa morte, chamai-nos",
+                "Para louvar-vos com vossos santos",
+                "Pela eternidade"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Adoramus te",
+                "Laudamos te, domine",
+                "Adoramus te",
+                "Laudamos te, domine"
+            ],
+            "refrao": true
+        }
+    ]
+}

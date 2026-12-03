@@ -1,0 +1,44 @@
+{
+    "titulo": "Kyrie, Eleison",
+    "slides": [
+        {
+            "linhas": [
+                "Senhor que viestes ao mundo para nos salvar,",
+                "Tem piedade de nós!"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Kyrie, Kyrie, Kyrie Eleison (Bis)"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Ó Cristo que continuais a nos visitar,",
+                "Tem piedade de nós!"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Christe, Christe, Christe Eleison (Bis)"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Senhor que vireis um dia para nos julgar,",
+                "Tem piedade de nós!"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Kyrie, Kyrie, Kyrie Eleison (Bis)"
+            ],
+            "refrao": false
+        }
+    ]
+}

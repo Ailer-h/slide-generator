@@ -1,0 +1,80 @@
+{
+    "titulo": "O Senhor está pra chegar",
+    "slides": [
+        {
+            "linhas": [
+                "O Senhor está pra chegar",
+                "Já se cumpre a profecia"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "O seu reino então será",
+                "Liberdade e alegria",
+                "E as nações, enfim, recebem",
+                "Salvação a cada dia"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Das alturas orvalhem os céus",
+                "E das nuvens, que chova a justiça",
+                "Que a terra se abra ao amor",
+                "E germine o Deus Salvador!"
+            ],
+            "refrao": true
+        },
+        {
+            "linhas": [
+                "Vem de novo restaurar-nos",
+                "De que lado estarás?",
+                "Indignado contra nós?"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "E a vida, não darás?",
+                "Salvação e alegria",
+                "Outra vez não buscarás?"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Das alturas orvalhem os céus",
+                "E das nuvens, que chova a justiça",
+                "Que a terra se abra ao amor",
+                "E germine o Deus Salvador!"
+            ],
+            "refrao": true
+        },
+        {
+            "linhas": [
+                "Escutemos Sua palavra",
+                "É de paz que vai falar",
+                "Paz ao povo e aos Seus fiéis"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "A quem Dele se achegar",
+                "Está perto a salvação",
+                "E a glória vai voltar"
+            ],
+            "refrao": false
+        },
+        {
+            "linhas": [
+                "Das alturas orvalhem os céus",
+                "E das nuvens, que chova a justiça",
+                "Que a terra se abra ao amor",
+                "E germine o Deus Salvador!"
+            ],
+            "refrao": true
+        }
+    ]
+}
