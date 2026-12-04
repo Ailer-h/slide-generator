@@ -255,11 +255,13 @@ function App() {
   )
 
   const generate = useCallback(() => {
-    rememberCurrentPresentation('new')
+    // Se a apresentação já foi aberta ou gerada antes, "Gerar slides" atualiza
+    // o mesmo slot em vez de criar uma nova entrada nos recentes.
+    rememberCurrentPresentation(activeRecentId ? 'update' : 'new')
     setSelectedIndex(0)
     setGeneratedOnce(true)
     setScreen('viewer')
-  }, [rememberCurrentPresentation])
+  }, [activeRecentId, rememberCurrentPresentation])
 
   const exportPresentationJson = useCallback(() => {
     const file = rememberCurrentPresentation('update')

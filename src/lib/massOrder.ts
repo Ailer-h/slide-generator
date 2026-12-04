@@ -332,7 +332,20 @@ export function generateDeck(
         const value = String(config[fieldKey]).trim()
         if (section.optional && !value) break
         const slideNumber = section.slideIndex ?? 1
-        addSlide(section, slideNumber - 1, overridesForSlide(presentation, slideNumber, [[value]]))
+        const slide = presentation.slides[slideNumber - 1]
+        const editableShapes =
+          slide?.shapes.filter((shape) => shape.source === 'slide' && shape.kind === 'text') ?? []
+        // Nos slides de leitura do template, a primeira forma é o título curto
+        // ("1ª LEITURA") e a segunda é a citação/trecho da leitura.
+        const overrides: SlideOverrides = {}
+        const customLabel = sectionLabels[baseSection.key]?.trim()
+        if (customLabel && editableShapes[0]) {
+          overrides[editableShapes[0].id] = [customLabel.toLocaleUpperCase('pt-BR')]
+        }
+        if (editableShapes[1]) {
+          overrides[editableShapes[1].id] = [value]
+        }
+        addSlide(section, slideNumber - 1, overrides)
         break
       }
 
@@ -416,13 +429,21 @@ export function generateExtraSectionSlides(
         ),
       ]
 
-    case 'reading':
-      return [
-        makeSlide(
-          19,
-          overridesForSlide(presentation, 20, [[section.text ?? '']]),
-        ),
-      ]
+    case 'reading': {
+      const slide = presentation.slides[19]
+      const editableShapes =
+        slide?.shapes.filter((shape) => shape.source === 'slide' && shape.kind === 'text') ?? []
+      // A primeira forma recebe o título do card e a segunda o texto da leitura,
+      // permitindo trocar tanto o cabeçalho quanto a citação exibida.
+      const overrides: SlideOverrides = {}
+      if (editableShapes[0]) {
+        overrides[editableShapes[0].id] = [section.label.toLocaleUpperCase('pt-BR')]
+      }
+      if (editableShapes[1]) {
+        overrides[editableShapes[1].id] = [section.text ?? '']
+      }
+      return [makeSlide(19, overrides)]
+    }
 
     case 'song': {
       const song = findSongById(songs, section.songId ?? '')

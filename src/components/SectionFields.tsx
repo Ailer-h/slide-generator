@@ -94,6 +94,7 @@ export function SectionFields({
           onChange={(event) => onExtraChange?.({ text: event.target.value })}
           placeholder="Ex.: Isaías 63, 16-17.19; 64, 2-7"
         />
+        <small>Para trocar o título do slide, clique no nome do card acima.</small>
       </label>
     )
   }
@@ -173,15 +174,24 @@ export function SectionFields({
 
   if (section.fieldKey) {
     const fieldKey = section.fieldKey
+    const label =
+      section.key === 'preces'
+        ? 'Resposta das preces'
+        : section.kind === 'reading'
+          ? 'Texto da leitura'
+          : 'Texto'
     return (
       <label className="editor-field">
-        <span>{section.key === 'preces' ? 'Resposta das preces' : 'Texto'}</span>
+        <span>{label}</span>
         <textarea
           rows={4}
           value={String(config[fieldKey])}
           onChange={(event) => onChange(fieldKey, event.target.value)}
         />
         {section.hint && <small>{section.hint}</small>}
+        {section.kind === 'reading' && (
+          <small>Para trocar o título do slide, clique no nome do card acima.</small>
+        )}
       </label>
     )
   }
