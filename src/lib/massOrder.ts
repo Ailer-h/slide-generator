@@ -1,5 +1,5 @@
-import type { PresentationModel, SlideModel, SlideTextRun } from '../types/slide'
-import { findSongById, type SongOption } from './songLibrary'
+import type { PresentationModel, SlideModel, SlideTextRun, SlideTextShape } from '../types/slide'
+import { findSongById, type SongCategory, type SongOption } from './songLibrary'
 
 export type EucharisticPrayer = 'I' | 'II' | 'III' | 'IV' | 'V'
 
@@ -42,6 +42,26 @@ export type SectionKind =
   | 'psalm'
   | 'preces'
   | 'eucharisticPrayer'
+
+export type ExtraSectionKind = 'cover' | 'song' | 'psalm' | 'reading' | 'break'
+
+export interface ExtraSection {
+  key: string
+  kind: ExtraSectionKind
+  label: string
+  songId?: string
+  text?: string
+  psalmNumber?: string
+  psalmRefrain?: string
+}
+
+export const EXTRA_SECTION_LABELS: Record<ExtraSectionKind, string> = {
+  cover: 'Capa',
+  song: 'Música',
+  psalm: 'Salmo',
+  reading: 'Leitura',
+  break: 'Break',
+}
 
 export interface MassSection {
   key: string
@@ -159,6 +179,19 @@ const SONG_BASE_SLIDES: Record<SongFieldKey, { normal: number; chorus: number }>
 
 const EUCHARISTIC_PRAYER_III_SLIDES = [44, 46, 48, 50, 52, 54, 56]
 
+const SONG_CATEGORY_FIELDS: Record<SongCategory, SongFieldKey> = {
+  Abertura: 'openingSong',
+  'Ato penitencial': 'penitentialSong',
+  Aclamação: 'alleluiaSong',
+  Ofertório: 'offertorySong',
+  Santo: 'sanctusSong',
+  'Cordeiro de Deus': 'lambOfGodSong',
+  Comunhão: 'communionSong',
+  'Ação de graças': 'thanksgivingSong',
+  Final: 'finalSong',
+  Personalizada: 'openingSong',
+}
+
 function normalizeText(value: string): string {
   return value
     .normalize('NFD')
@@ -187,6 +220,31 @@ function findSongShapeIds(slide: SlideModel, sectionLabel: string) {
   return { titleId: title?.id, contentId: content?.id }
 }
 
+/**
+ * Nos slides de música do template, o primeiro texto é sempre o título e o
+ * último bloco (fora do refrão) é o conteúdo. Usado por músicas avulsas, cujo
+ * título não corresponde ao nome fixo da parte da missa.
+ */
+function findSongShapeIdsByPosition(slide: SlideModel) {
+  const slideShapes = slide.shapes.filter(
+    (shape): shape is SlideTextShape => shape.kind === 'text' && shape.source === 'slide',
+  )
+  const textShapes =
+    slideShapes.length > 0
+      ? slideShapes
+      : slide.shapes.filter((shape): shape is SlideTextShape => shape.kind === 'text')
+
+  if (textShapes.length === 0) return { titleId: undefined, contentId: undefined }
+
+  // O título fica sempre no topo do slide; os textos herdados do layout podem
+  // aparecer antes dele na lista de formas.
+  const title = textShapes.reduce((top, shape) => (shape.y < top.y ? shape : top))
+  const refrain = textShapes.find((shape) => shapeText(shape).toUpperCase() === 'REFRÃO')
+  const content = textShapes.find((shape) => shape !== title && shape !== refrain)
+
+  return { titleId: title.id, contentId: content?.id }
+}
+
 function overridesForSlide(
   presentation: PresentationModel,
   slideNumber: number,
@@ -210,6 +268,7 @@ export function generateDeck(
   config: PresentationConfig,
   presentation: PresentationModel,
   songs: SongOption[],
+  sectionLabels: Record<string, string> = {},
 ): GeneratedSlide[] {
   const deck: GeneratedSlide[] = []
 
@@ -220,7 +279,7 @@ export function generateDeck(
     suffix = '',
   ) => {
     deck.push({
-      id: `${section.key}-${deck.length}${suffix}`,
+      id: `${section.key}${suffix}`,
       sourceSlideIndex,
       sectionKey: section.key,
       sectionLabel: section.label,
@@ -228,7 +287,12 @@ export function generateDeck(
     })
   }
 
-  for (const section of MASS_SECTIONS) {
+  for (const baseSection of MASS_SECTIONS) {
+    const customLabel = sectionLabels[baseSection.key]?.trim()
+    const section: MassSection = customLabel
+      ? { ...baseSection, label: customLabel }
+      : baseSection
+
     switch (section.kind) {
       case 'cover':
         addSlide(section, 0, overridesForSlide(presentation, 1, [[config.coverTitle]]))
@@ -310,6 +374,86 @@ export function generateDeck(
   }
 
   return deck
+}
+
+/**
+ * Gera os slides de uma parte avulsa adicionada pelo formulário.
+ */
+export function generateExtraSectionSlides(
+  section: ExtraSection,
+  presentation: PresentationModel,
+  songs: SongOption[],
+): GeneratedSlide[] {
+  const makeSlide = (
+    sourceSlideIndex: number,
+    overrides: SlideOverrides = {},
+    suffix = '',
+  ): GeneratedSlide => ({
+    id: `${section.key}${suffix}`,
+    sourceSlideIndex,
+    sectionKey: section.key,
+    sectionLabel: section.label,
+    overrides,
+  })
+
+  switch (section.kind) {
+    case 'cover': {
+      const title = (section.text ?? '').trim() || section.label
+      return [makeSlide(0, overridesForSlide(presentation, 1, [[title]]))]
+    }
+
+    case 'break':
+      return [makeSlide(1)]
+
+    case 'psalm':
+      return [
+        makeSlide(
+          19,
+          overridesForSlide(presentation, 21, [
+            [`Salmo ${section.psalmNumber ?? ''}`.trim() || 'Salmo'],
+            [section.psalmRefrain ?? ''],
+          ]),
+        ),
+      ]
+
+    case 'reading':
+      return [
+        makeSlide(
+          19,
+          overridesForSlide(presentation, 20, [[section.text ?? '']]),
+        ),
+      ]
+
+    case 'song': {
+      const song = findSongById(songs, section.songId ?? '')
+      if (!song) return []
+
+      const fieldKey = SONG_CATEGORY_FIELDS[song.category] ?? 'openingSong'
+      const bases = SONG_BASE_SLIDES[fieldKey]
+      const expectedLabel =
+        MASS_SECTIONS.find((massSection) => massSection.songFieldKey === fieldKey)?.label ?? ''
+
+      return song.song.slides.map((songSlide, index) => {
+        const slideNumber = songSlide.refrao ? bases.chorus : bases.normal
+        const baseSlide = presentation.slides[slideNumber - 1]
+        const byLabel = baseSlide
+          ? findSongShapeIds(baseSlide, expectedLabel)
+          : { titleId: undefined, contentId: undefined }
+        const ids =
+          baseSlide && !byLabel.titleId
+            ? findSongShapeIdsByPosition(baseSlide)
+            : byLabel
+        const overrides: SlideOverrides = {}
+
+        if (ids.titleId) {
+          overrides[ids.titleId] = [section.label.toLocaleUpperCase('pt-BR')]
+        }
+        if (ids.contentId) overrides[ids.contentId] = songSlide.linhas
+
+        return makeSlide(slideNumber - 1, overrides, `-${index}`)
+      })
+    }
+  }
 }
 
 export function applyOverrides(slide: SlideModel, overrides: SlideOverrides): SlideModel {

@@ -47,6 +47,26 @@ const BUILTIN_SONGS: BuiltinSongMeta[] = [
   { id: 'final-1', file: 'final-1', category: 'Final' },
 ]
 
+export const SONG_CATEGORIES: SongCategory[] = [
+  'Abertura',
+  'Ato penitencial',
+  'Aclamação',
+  'Ofertório',
+  'Santo',
+  'Cordeiro de Deus',
+  'Comunhão',
+  'Ação de graças',
+  'Final',
+  'Personalizada',
+]
+
+export function normalizeText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -116,4 +136,92 @@ export function createUploadedSong(song: SongJson): SongOption {
 
 export function findSongById(songs: SongOption[], id: string): SongOption | undefined {
   return songs.find((song) => song.id === id)
+}
+
+const UPLOADED_SONGS_STORAGE_KEY = 'slide-generator-uploaded-songs'
+
+function parseStoredSong(value: unknown): SongOption | null {
+  if (!isRecord(value)) return null
+
+  const id = typeof value.id === 'string' ? value.id.trim() : ''
+  if (!id) return null
+
+  try {
+    const song = parseSongJson(value.song)
+    const label =
+      typeof value.label === 'string' && value.label.trim() ? value.label.trim() : song.titulo
+    const category = SONG_CATEGORIES.includes(value.category as SongCategory)
+      ? (value.category as SongCategory)
+      : 'Personalizada'
+
+    return { id, label, category, song, uploaded: true }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Músicas enviadas ou importadas ficam salvas no navegador para continuarem
+ * disponíveis depois de recarregar a página.
+ */
+export function loadUploadedSongs(): SongOption[] {
+  try {
+    const raw = window.localStorage.getItem(UPLOADED_SONGS_STORAGE_KEY)
+    if (!raw) return []
+
+    const value: unknown = JSON.parse(raw)
+    if (!Array.isArray(value)) return []
+
+    const seen = new Set<string>()
+    return value
+      .map(parseStoredSong)
+      .filter((song): song is SongOption => {
+        if (!song || seen.has(song.id)) return false
+        seen.add(song.id)
+        return true
+      })
+  } catch {
+    return []
+  }
+}
+
+export function saveUploadedSongs(songs: SongOption[]): void {
+  try {
+    const uploaded = songs.filter((song) => song.uploaded)
+    window.localStorage.setItem(UPLOADED_SONGS_STORAGE_KEY, JSON.stringify(uploaded))
+  } catch {
+    // localStorage pode estar indisponível ou cheio; a biblioteca continua em memória.
+  }
+}
+
+export function parseSongLibraryImport(value: unknown): SongJson[] {
+  const items = Array.isArray(value)
+    ? value
+    : isRecord(value) && Array.isArray(value.songs)
+      ? value.songs
+      : [value]
+
+  const songs = items.map((item, index) => {
+    try {
+      return parseSongJson(item)
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'JSON inválido.'
+      throw new Error(`Música ${index + 1}: ${message}`, { cause })
+    }
+  })
+
+  if (songs.length === 0) {
+    throw new Error('Nenhuma música encontrada no arquivo.')
+  }
+
+  return songs
+}
+
+export function createSongLibraryExport(songs: SongOption[]) {
+  return {
+    format: 'slide-generator/song-library',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    songs: songs.map((song) => song.song),
+  }
 }

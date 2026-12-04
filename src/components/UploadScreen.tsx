@@ -1,13 +1,16 @@
 import { useRef, useState } from 'react'
+import { BrandLogo } from './BrandLogo'
 import { ThemeToggle } from './ThemeToggle'
 import { parseSongJson, type SongJson } from '../lib/songLibrary'
 
 interface UploadScreenProps {
   onAdd: (song: SongJson) => void
   onBack: () => void
+  onOpenRecent: () => void
+  onOpenLibrary: () => void
 }
 
-export function UploadScreen({ onAdd, onBack }: UploadScreenProps) {
+export function UploadScreen({ onAdd, onBack, onOpenRecent, onOpenLibrary }: UploadScreenProps) {
   const [raw, setRaw] = useState('')
   const [fileName, setFileName] = useState('')
   const [dragging, setDragging] = useState(false)
@@ -54,27 +57,23 @@ export function UploadScreen({ onAdd, onBack }: UploadScreenProps) {
     <div className="upload-screen">
       <header className="app-header">
         <div className="brand">
-          <span className="brand-mark">SG</span>
-          <div>
-            <h1>Slide Generator</h1>
-            <p>Enviar música personalizada</p>
-          </div>
+          <BrandLogo onClick={onOpenRecent} />
+          <h1>Slide Generator</h1>
         </div>
         <div className="header-actions">
-          <button type="button" onClick={onBack}>
-            Voltar
+          <button type="button" className="header-nav-link" onClick={onOpenLibrary}>
+            Biblioteca
           </button>
           <ThemeToggle />
         </div>
       </header>
 
       <div className="upload-content">
-        <div className="upload-intro">
+        <div className="upload-intro upload-intro-row">
           <h2>Adicione uma música ao sistema</h2>
-          <p>
-            Envie um arquivo <code>.json</code> no padrão abaixo. A música fica disponível em todos os
-            campos de música desta sessão; nada é salvo em banco de dados.
-          </p>
+          <button type="button" className="toolbar-button" onClick={onBack}>
+            Voltar
+          </button>
         </div>
 
         <div className="upload-grid">

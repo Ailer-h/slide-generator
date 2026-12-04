@@ -1,6 +1,7 @@
 import { SearchableSongSelect } from './SearchableSongSelect'
 import {
   type EucharisticPrayer,
+  type ExtraSection,
   type MassSection,
   type PresentationConfig,
   type SongFieldKey,
@@ -11,13 +12,91 @@ const EUCHARISTIC_PRAYERS: EucharisticPrayer[] = ['I', 'II', 'III', 'IV', 'V']
 
 interface SectionFieldsProps {
   section: MassSection | null
+  extra?: ExtraSection | null
   config: PresentationConfig
   songs: SongOption[]
   onChange: (key: keyof PresentationConfig, value: string) => void
+  onExtraChange?: (patch: Partial<ExtraSection>) => void
 }
 
-export function SectionFields({ section, config, songs, onChange }: SectionFieldsProps) {
+export function SectionFields({
+  section,
+  extra,
+  config,
+  songs,
+  onChange,
+  onExtraChange,
+}: SectionFieldsProps) {
   if (!section) return null
+
+  if (extra) {
+    if (extra.kind === 'cover') {
+      return (
+        <label className="editor-field">
+          <span>Título da capa</span>
+          <input
+            type="text"
+            value={extra.text ?? ''}
+            onChange={(event) => onExtraChange?.({ text: event.target.value })}
+            placeholder="Ex.: 12º Domingo do Advento"
+          />
+        </label>
+      )
+    }
+
+    if (extra.kind === 'break') {
+      return <p className="editor-note">Este slide é apenas de transição.</p>
+    }
+
+    if (extra.kind === 'song') {
+      return (
+        <label className="editor-field">
+          <span>Música</span>
+          <SearchableSongSelect
+            value={extra.songId ?? ''}
+            songs={songs}
+            onChange={(value) => onExtraChange?.({ songId: value })}
+          />
+        </label>
+      )
+    }
+
+    if (extra.kind === 'psalm') {
+      return (
+        <>
+          <label className="editor-field">
+            <span>Número do salmo</span>
+            <input
+              type="text"
+              value={extra.psalmNumber ?? ''}
+              onChange={(event) => onExtraChange?.({ psalmNumber: event.target.value })}
+              placeholder="Ex.: 79 (80)"
+            />
+          </label>
+          <label className="editor-field">
+            <span>Refrão</span>
+            <textarea
+              rows={3}
+              value={extra.psalmRefrain ?? ''}
+              onChange={(event) => onExtraChange?.({ psalmRefrain: event.target.value })}
+            />
+          </label>
+        </>
+      )
+    }
+
+    return (
+      <label className="editor-field editor-field-wide">
+        <span>Texto da leitura</span>
+        <textarea
+          rows={4}
+          value={extra.text ?? ''}
+          onChange={(event) => onExtraChange?.({ text: event.target.value })}
+          placeholder="Ex.: Isaías 63, 16-17.19; 64, 2-7"
+        />
+      </label>
+    )
+  }
 
   if (section.kind === 'break') {
     return <p className="editor-note">Este slide é apenas de transição.</p>

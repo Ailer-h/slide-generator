@@ -1,17 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { findSongById, type SongOption } from '../lib/songLibrary'
+import { findSongById, normalizeText, type SongOption } from '../lib/songLibrary'
 
 interface SearchableSongSelectProps {
   value: string
   songs: SongOption[]
   onChange: (songId: string) => void
-}
-
-function normalize(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
 }
 
 export function SearchableSongSelect({ value, songs, onChange }: SearchableSongSelectProps) {
@@ -23,9 +16,9 @@ export function SearchableSongSelect({ value, songs, onChange }: SearchableSongS
   const selected = findSongById(songs, value)
 
   const options = useMemo(() => {
-    const term = normalize(query.trim())
+    const term = normalizeText(query.trim())
     if (!term) return songs
-    return songs.filter((song) => normalize(`${song.label} ${song.category}`).includes(term))
+    return songs.filter((song) => normalizeText(`${song.label} ${song.category}`).includes(term))
   }, [query, songs])
 
   useEffect(() => {
